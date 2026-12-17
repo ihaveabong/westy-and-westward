@@ -5,9 +5,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=v=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(v);
 const pollOptions=['Pastel minimal','Dark surreal','Bold all-over print'];
 const givingOptions=['Good deed','Sponsor','Donor'];
-const sizes=p=>p.type==='Cap'?['One size']:['XS','S','M','L','XL','2XL','3XL'];
+const sizes=p=>p.type==='Sticker'?['3″ × 3″']:p.type==='Bucket hat'?['S/M','L/XL']:p.type==='Cap'?['One size']:['XS','S','M','L','XL','2XL','3XL'];
 const titleOf=d=>P.find(p=>p.drop===d).collection;
-const sessionKey='westy112';
+const sessionKey='westy120';
 function blankSession(){
   return {cart:[],orders:[],member:false,privacy:{},poll:{},release:101,review:false,prod:{},templates:[],imported:false,metrics:{},deeds:{}};
 }
@@ -15,7 +15,7 @@ function readSession(a){
   const rec=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
   if(!rec(a))throw Error('Session must be an object');
   const v={...blankSession(),...a};
-  const item=x=>rec(x)&&by(x.sku)&&Number.isSafeInteger(x.qty)&&x.qty>0&&sizes(by(x.sku)).includes(x.size)
+  const item=x=>rec(x)&&by(x.sku)?.base&&Number.isSafeInteger(x.qty)&&x.qty>0&&sizes(by(x.sku)).includes(x.size)
     &&(x.returned===undefined||Number.isInteger(x.returned)&&x.returned>=0&&x.returned<=x.qty);
   if(!D.includes(v.release)||!Array.isArray(v.cart)||!v.cart.every(item)||!Array.isArray(v.orders)||
      !v.orders.every(o=>rec(o)&&Array.isArray(o.items)&&o.items.every(item)&&typeof o.member==='boolean')||
@@ -103,7 +103,7 @@ function hero(){
   return `<section class="hero mood${S.release}">
     <div class="intro"><div class="eyebrow"><i></i> Westbound Circus &nbsp; / &nbsp; Drop ${S.release}</div>
     <h1>THE ROAD<br>OUT OF WEST<span>.</span></h1>
-    <p>Five chapters. One red nose. The Westward Evolution collection.</p>
+    <p>Five chapters. One red nose. Made to order, one piece at a time.</p>
     <div class="actions"><a class="button" href="#drop/${S.release}">Explore drop ${S.release}</a><a class="textlink" href="#lore">Westy’s story</a></div></div>
     <a class="feature" href="#product/${p.sku}" aria-label="View ${esc(p.title)}"><img class="featured" src="${p.images['front-transparent']}" fetchpriority="high" alt="${esc(p.title)}"><span>${esc(p.title)} &nbsp; / &nbsp; ${money(p.price)}</span></a>
     </section>`;
@@ -114,7 +114,7 @@ function gated(d=drop){
 function shop(){
   const single=drop!=='all';
   if(single&&!visibleDrops().includes(drop))return gated();
-  const headline=single?titleOf(drop):page==='preview'?'All 20 designs':page==='home'&&visibleDrops().length===1?'The Invitation':'All available drops';
+  const headline=single?titleOf(drop):page==='preview'?'All 22 designs':page==='home'&&visibleDrops().length===1?'The Invitation':'All available drops';
   return `${page==='home'?hero():''}
   <section id="catalog">
     <div class="catalogHeading"><div><p class="eyebrow">${single?'Drop '+drop+' / '+(drop>S.release?'Preview':drop===S.release?'Current chapter':'Archive'):page==='home'&&visibleDrops().length===1?'Drop 101':'Westward Evolution'}</p>
@@ -126,9 +126,9 @@ function shop(){
     <div class="filters">
       <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg>
       <input type="search" aria-label="Search products" placeholder="Search products" value="${esc(query)}" oninput="query=this.value;filterProducts()"></label>
-      <select aria-label="Clothing type" onchange="changeFilter(this.value)"><option value="all">All clothing</option>${[...new Set(P.map(p=>p.type))].map(t=>`<option ${type===t?'selected':''}>${t}</option>`).join('')}</select>
+      <select aria-label="Clothing type" onchange="changeFilter(this.value)"><option value="all">All products</option>${[...new Set(P.map(p=>p.type))].map(t=>`<option ${type===t?'selected':''}>${t}</option>`).join('')}</select>
       <span class="muted" id="matches" aria-live="polite"></span>
-      <a class="textlink" href="${S.review?'#drops':'#preview'}">${S.review?'Explore the drops':'Preview all 20 designs'}</a>
+      <a class="textlink" href="${S.review?'#drops':'#preview'}">${S.review?'Explore the drops':'Preview all 22 designs'}</a>
     </div>
     <div class="grid" id="products"></div>
   </section>`;
@@ -139,16 +139,16 @@ function filterProducts(){
   const rows=P.filter(p=>available(p)&&(drop==='all'||p.drop===drop)&&(type==='all'||p.type===type)
     &&[p.sku,p.title,p.type,p.collection,p.drop].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   $('matches').textContent=rows.length+(rows.length===1?' design':' designs');
-  $('products').innerHTML=rows.map((p,i)=>`<a class="card" href="#product/${p.sku}" aria-label="View garment, ${esc(p.title)}">
+  $('products').innerHTML=rows.map((p,i)=>`<a class="card" href="#product/${p.sku}" aria-label="View product, ${esc(p.title)}">
     <div class="cardPhoto"><img alt="${esc(p.title)}" src="${p.images['front-pastel']}" width="620" height="620" ${i>3?'loading="lazy"':''}><span class="tag">${p.drop>S.release?'Preview · ':''}${p.drop}</span></div>
-    <div class="cardbody"><h3>${esc(p.title)}</h3><span class="price">${money(p.price)}</span></div></a>`).join('')||
+    <div class="cardbody"><h3>${esc(p.title)}</h3><span class="price">${p.base?money(p.price):"Quote pending"}</span></div></a>`).join('')||
     '<div class="empty"><p>No designs match these filters.</p><button onclick="type=\'all\';query=\'\';render()">Clear filters</button></div>';
 }
 function drops(){
   const visible=visibleDrops();
   return `<div class="catalogHeading"><div><p class="eyebrow">Westward Evolution</p><h2>The drops</h2></div>${testControls()}</div>
     <div class="chapters">${visible.map(d=>`<a class="chapter mood${d}" href="#drop/${d}"><div><p class="eyebrow">Drop ${d} · ${d>S.release?'Preview':d===S.release?'Current chapter':'Archive'}</p><h2>${titleOf(d)}</h2><p>${chapters[d].line}</p><span class="textlink">View collection</span></div><img src="${P.find(x=>x.drop===d).images['front-transparent']}" alt=""></a>`).join('')}</div>
-    ${visible.length<D.length?`<div class="section"><h3>Coming soon</h3><p>Later chapters stay hidden until release. Dates are still to be confirmed.</p><a href="#preview" class="button">Preview all 20 designs</a></div>`:''}`;
+    ${visible.length<D.length?`<div class="section"><h3>Coming soon</h3><p>Later chapters stay hidden until release. Dates are still to be confirmed.</p><a href="#preview" class="button">Preview all 22 designs</a></div>`:''}`;
 }
 
 function product(){
@@ -160,20 +160,20 @@ function product(){
   return `<div class="crumb"><a href="#shop">Shop</a><span>/</span><a href="#drop/${p.drop}">${p.drop} · ${p.collection}</a></div>
   <div class="two product">
     <section>${image}<div class="actions">
-    ${['front','back'].map(view=>`<button aria-pressed="${side===view}" class="${side===view?'':'secondary'}" onclick="side='${view}';render()">${view==='front'?'Front':'Back'}</button>`).join('')}
+    ${(p.type==='Sticker'?['front']:['front','back']).map(view=>`<button aria-pressed="${side===view}" class="${side===view?'':'secondary'}" onclick="side='${view}';render()">${view==='front'?'Front':'Back'}</button>`).join('')}
     <button class="secondary" ${wrong?'disabled':''} onclick="bg=bg==='pastel'?'transparent':'pastel';render()">${bg==='pastel'?'Transparent':'Pastel'} background</button></div>
     ${back&&p.back_flag&&!wrong?'<p class="warning">This back design is awaiting approval.</p>':''}</section>
     <section class="buy"><p class="eyebrow">${sku} &nbsp;·&nbsp; ${p.type}</p><h2>${esc(p.title)}</h2>
-    <p class="stat">${money(p.price)}</p><p>${esc(p.description)}</p>
-    <p class="muted">Concept artwork. Final fabric, fit and availability are still to be confirmed.</p>
+    <p class="stat">${p.base?money(p.price):"Quote pending"}</p><p>${esc(p.description)}</p>
+    <p class="muted">${p.method} · ${esc(p.candidate)}<br>${p.base?`UK delivery estimate from ${money(p.post/100)} · ${money((p.retail+p.post)/100)} delivered for one.`:"Supplier and price pending."}</p><p class="muted">Design preview · Final availability depends on size and print approval.</p>
     <label class="field">Demo size<select id="size" onchange="chooseSize(this.value)">${sizes(p).map(s=>`<option ${s===size?'selected':''}>${s}</option>`).join('')}</select></label>
-    ${ready?`<button class="add" onclick="add()">Add to demo bag</button>`:`<p>Preview only. To test this item, advance the release on this device.</p><button class="add" onclick="setRelease(${p.drop})">Test release ${p.drop}</button>`}
+    ${!p.base?"<p>Awaiting a matching collared jacket.</p>":ready?`<button class="add" onclick="add()">Add to demo bag</button>`:`<p>Preview only. To test this item, advance the release on this device.</p><button class="add" onclick="setRelease(${p.drop})">Test release ${p.drop}</button>`}
     <div class="actions"><a href="#bag" id="viewBag" class="textlink">View bag (${cartCount()})</a><button class="link" onclick="copyLink('product/${sku}')">Copy product link</button></div>
     <p class="muted">Guest checkout. No payments or shipping.</p><a class="textlink" href="#studio/${sku}">Inspect production files</a></section>
   </div>`;
 }
 function add(){
-  if(by(sku).drop>S.release)return;
+  if(!by(sku).base||by(sku).drop>S.release)return;
   const sz=$('size').value;
   const item=S.cart.find(x=>x.sku===sku&&x.size===sz);
   if(item)item.qty++;else S.cart.push({sku,size:sz,qty:1});
@@ -198,9 +198,9 @@ function cart(){
     <div class="stepper"><button class="secondary" aria-label="Remove one ${esc(by(x.sku).title)}" onclick="qty(${i},-1)">−</button>${x.qty}<button class="secondary" aria-label="Add one ${esc(by(x.sku).title)}" onclick="qty(${i},1)">+</button></div></div>
     <strong>${money(by(x.sku).price*x.qty)}</strong></div>`).join('')}</section>
     <section class="section"><p class="eyebrow">Subtotal</p><p class="stat">${money(totalOf(S.cart))}</p>
-    <label class="field">Test delivery<select id="delivery"><option>Standard</option><option>Express</option></select></label>
+    <label class="field">UK delivery<select id="delivery"><option>Standard</option></select></label>
     <label class="check"><input id="credit" type="checkbox" ${S.member?'checked':''} onchange="toggleCredit(this.checked)"> Try supporter rewards on this device</label>
-    <p class="muted">Delivery and tax excluded. No payment, email or address needed. Nothing will ship.</p>
+    <p class="muted">Estimated postage by parcel group. Final charges may vary. No payment or shipment.</p>${postage(S.cart)}<p></p>
     ${need>S.release?`<p class="warning">This bag includes a later chapter.</p><button onclick="setRelease(${need})">Test release ${need}</button>`:
     `<button class="add" id="checkoutButton" onclick="checkout()">${S.member?'Supporter':'Guest'} checkout · Simulate order</button>`}</section></div>`}
     <div class="actions"><a href="#shop" class="textlink">Continue shopping</a><a href="#supporter" class="textlink">Test orders and returns</a></div>`;
@@ -314,11 +314,11 @@ function story(){
     <a class="button" href="#drops">Explore the drops</a></article>`;
 }
 function help(){
-  return `<div class="reading"><p class="eyebrow">Westy &amp; Westward / v1.1.2</p><h2>Field guide</h2>
+  return `<div class="reading"><p class="eyebrow">Westy &amp; Westward / v1.2.0</p><h2>Field guide</h2>
     <h3>How do I test all five drops?</h3>
     <p>Start at 101 or choose a simulated release to try a later chapter. Older drops stay in the archive. Review unreleased drops to see later designs without unlocking checkout for them.</p>
     ${testControls()}
-    <div class="actions"><a class="button" href="#preview">Preview all 20 designs</a><button class="secondary" onclick="copyLink('preview')">Copy preview link</button></div>
+    <div class="actions"><a class="button" href="#preview">Preview all 22 designs</a><button class="secondary" onclick="copyLink('preview')">Copy preview link</button></div>
     <h3>Can I place an order?</h3><p>Every order and return is a simulation. No account, email, address or payment is required. Nothing ships.</p>
     <h3>How do I try the rewards?</h3><p>Turn on supporter rewards before a test order. Try a new simulated release and check your badge progress. A return will update your eligibility.</p>
     <p><a href="#supporter">Supporter badges, polls and returns</a></p>

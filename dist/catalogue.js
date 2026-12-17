@@ -1388,3 +1388,49 @@ const chapters = {
   }
 };
 const crossroads = "<h2>Westy at the crossroads</h2>\n<p>Long ago, something happened in the West. Nobody remembers exactly what.</p>\n<p>People who travel too far west begin to change. They forget where they came from. They stop wanting to leave.</p>\n<p><em>The land smiles back at them.</em></p>\n<p>Wherever a road points west, there’s a chance you’ll meet Westy. You might see his red nose floating in the fog long before you see the clown.</p>\n<p>He’ll ask you a riddle. While you’re thinking it over, he’ll pull the very road you were walking down out of his sleeve. By the time you’ve worked out how he did it, you’re halfway down another.</p>\n<p>North, south or east. Anywhere but west.</p>\n<p>Some call him a fool. Some call him a guardian. Nobody knows whether he is protecting people from the West… or protecting the West from people.</p>\n";
+
+// Standard UK catalogue, VAT included. Integer pence, no Growth discount.
+const blanks={
+ Hoodie:['Recycled Unisex Hoodie',3780,519,185],
+ 'T-shirt':["Men’s Crew Neck T-Shirt",2130,339,120],
+ Joggers:['Recycled Men’s Joggers',3660,519,185],
+ Shorts:['Unisex Athletic Shorts',2790,339,120],
+ 'Long sleeve':['Men’s Long Sleeve Shirt',2790,339,120],
+ Jacket:['Unisex Bomber Jacket',4620,519,185],
+ Cap:['Classic Dad Hat · Yupoong 6245CM',1314,339,120],
+ Sticker:['Kiss-Cut Stickers',234,309,10],
+ 'Bucket hat':['Reversible Bucket Hat',2370,339,120]
+};
+for(const [id,type,title,art,description,parts] of [
+ ['5','Sticker','Westy Compass Sticker','sticker.svg','A red nose marks the centre of a brass compass. A single kiss-cut sticker for your notebook or case.',['Sticker face']],
+ ['6','Bucket hat','Fog Nose Bucket Hat','fog.webp','Lavender mist and watchful eyes. A reversible bucket hat concept shown as a flat fabric swatch.',['Crown','Side band','Brim']]
+]){
+ const file='art/'+art;
+ P.push({sku:'WB-101-'+id,drop:101,collection:P[0].collection,type,title,description,front_flag:'',back_flag:'',images:Object.fromEntries(['front-transparent','front-pastel','back-transparent','back-pastel'].map(k=>[k,file])),panels:parts.map(name=>({name,image:file,file}))})
+}
+const marked=(base,percent=50)=>Math.ceil(base*(100+percent)/100);
+for(const p of P){
+ if(p.sku==='WB-105-3'){p.price=0;p.method='Cut pending';continue}
+ const [name,base,post,extra]=blanks[p.type];
+ Object.assign(p,{candidate:name,base,post,extra,retail:marked(base),price:marked(base)/100,
+ group:p.type==='Cap'?'Caps':p.type==='Sticker'?'Stickers':'AOP',
+ method:p.type==='Cap'?'Embroidery':p.type==='Sticker'?'Digital print':'All-over print'})
+}
+function postage(items){
+ const groups={};let sum=0;
+ for(const x of items){
+  const p=by(x.sku);if(!p.base)return '<p>Quote pending</p>';
+  const g=groups[p.group]??={extras:0,first:0};
+  g.extras+=p.extra*x.qty;g.first=Math.max(g.first,p.post-p.extra);sum+=p.retail*x.qty
+ }
+ let delivery=Object.values(groups).reduce((s,g)=>s+g.extras+g.first,0);
+ return '<p>UK standard · '+money(delivery/100)+'</p><h3>Estimated total '+money((sum+delivery)/100)+'</h3>'
+}
+function costCard(p){
+ if(!p.base)return '<p class="warning">No confirmed collared jacket match. Ordering paused.</p>';
+ return `<section class="section"><p class="eyebrow">${esc(p.title)} · UK pricing</p><h3>${esc(p.candidate)}</h3><p>${p.method} · From ${money(p.base/100)} including VAT. Delivery charged separately.</p>
+ <div class="actions">${[25,50,75].map(n=>`<div class="section"><small>${n}% markup ${n===50?'· shop price':''}</small><h3>${money(marked(p.base,n)/100)}</h3><small>${money((marked(p.base,n)+p.post)/100)} delivered</small></div>`).join('')}</div>
+ <p>UK standard ${money(p.post/100)} first · ${money(p.extra/100)} additional. Excludes setup fees and variant surcharges.</p>
+ ${p.sku==='WB-101-1'||p.type==='Bucket hat'?'<img src="art/fog.webp" alt="Fog Nose textile repeat" width="160"><p><a class="textlink" href="art/fog.webp" download>Download Fog Nose swatch</a></p>':''}
+ </section>`
+}

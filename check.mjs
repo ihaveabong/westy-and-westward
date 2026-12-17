@@ -10,11 +10,12 @@ const env={document:{getElementById:node,addEventListener(){}},window:{addEventL
   localStorage:{getItem(){return null},setItem(){}},location:{hash:''},setTimeout(){},clearTimeout(){},
   existsSync,assert,console};
 const test=`
-assert.equal(P.length,20);
+assert.equal(P.length,22);
+assert.equal(marked(3780),5670);assert.equal(marked(234),351);assert.ok(postage([{sku:"WB-101-1",qty:2}]).includes("120.44"));assert.ok(postage([{sku:"WB-101-5",qty:1}]).includes("6.60"));assert.ok(!by("WB-105-3").base);
 assert.equal(D.length,5);
-assert.equal(new Set(P.map(p=>p.sku)).size,20);
-assert.equal(P.filter(available).length,4);
-assert.equal(P.reduce((n,p)=>n+p.panels.length,0),173);
+assert.equal(new Set(P.map(p=>p.sku)).size,22);
+assert.equal(P.filter(available).length,6);
+assert.equal(P.reduce((n,p)=>n+p.panels.length,0),177);
 assert.ok(!shop().includes('Meeting Eden'));
 assert.ok(!studio().includes('Meeting Eden'));
 assert.ok(!story().includes('Meeting Eden</a>'));
@@ -25,11 +26,11 @@ for (const p of P){
   if(p.drop>101)assert.ok(product().includes('Coming soon'));
 }
 location.hash='#preview';route();
-assert.equal(P.filter(available).length,20);
-assert.equal($('matches').textContent,'20 designs');
+assert.equal(P.filter(available).length,22);
+assert.equal($('matches').textContent,'22 designs');
 changeFilter('Cap');assert.equal($('matches').textContent,'3 designs');
 changeFilter('Hoodie');assert.equal($('matches').textContent,'5 designs');
-query='FOG';filterProducts();assert.equal($('matches').textContent,'1 design');
+query='FOG NOSE HOODIE';filterProducts();assert.equal($('matches').textContent,'1 design');
 for (const p of P){
   location.hash='#product/'+p.sku;route();
   assert.equal(sku,p.sku);
@@ -43,10 +44,10 @@ for (const p of P){
 }
 S=blankSession();sku=P[0].sku;
 $('size').value='M';$('delivery').value='Express';add();qty(0,1);
-assert.equal(totalOf(S.cart),140);
+assert.equal(totalOf(S.cart),113.4);
 checkout();assert.equal(S.orders[0].member,false);assert.equal(S.orders[0].delivery,'Express');
 assert.equal(rewards().owned.size,0);
-returnOne(0,0);assert.equal(totalOf(S.orders[0].items),70);
+returnOne(0,0);assert.equal(totalOf(S.orders[0].items),56.7);
 vote(0);vote(1);assert.equal(S.poll.choice,pollOptions[1]);
 assert.equal(S.poll.member,false);
 S.member=true;
@@ -72,6 +73,6 @@ S=readSession(JSON.parse(backup));assert.equal(rewards().premium,true);
 assert.throws(()=>readSession({cart:[{sku:'missing',size:'S',qty:1}]}));
 assert.equal(readSession({prod:{},orders:[],cart:[]}).release,101);
 for(const f of Object.values(views))assert.equal(typeof f(),'string');
-console.log('PASS: 20 designs, 253 assets, releases, product views, bag, member and guest checkout, returns, polls, badge privacy, Premium I, session restore and studio.');
+console.log('PASS: 22 designs, 173 garment crops, releases, product views, bag, member and guest checkout, returns, polls, badge privacy, Premium I, session restore and studio.');
 `;
 runInNewContext(files.join('\n')+'\n'+test,env);
