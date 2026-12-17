@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b2023">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Westy &amp; Westward | v1.1.2</title>
+  <meta name="description" content="Explore Westbound Circus streetwear and Westy’s story, starting with The Invitation. Guest test shop. No payment or sign-in required.">
+  <link rel="icon" href="art/compass.svg">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="shop.css">
+  <script defer src="catalogue.js"></script>
+  <script defer src="studio.js"></script>
+  <script defer src="shop.js"></script>
+</head>
+<body>
+  <a class="skip" href="#app" onclick="document.getElementById('app').focus();return false">Skip to content</a>
+  <header>
+    <div class="bar">
+      <a class="brand" href="#home" aria-label="Westy and Westward home"><img src="art/compass.svg" alt="">Westy &amp; Westward</a>
+      <nav id="nav" aria-label="Main"></nav>
+      <a class="bag" href="#bag" id="bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg><span>Bag</span><strong id="count">0</strong></a>
+      <button id="menu" aria-expanded="false" aria-controls="nav" onclick="toggleMenu()">Menu</button>
+    </div>
+  </header>
+  <div class="notice">Guest preview <span>v1.1.2</span> &nbsp;·&nbsp; No real payments or orders</div>
+  <main id="app" tabindex="-1"><noscript>Please enable JavaScript to use the guest shop.</noscript></main>
+  <footer><div class="footerlinks"><a href="#home">Westy &amp; Westward</a><a href="#lore">Westy’s story</a><a href="#giving">Giving back</a><a href="#guide">Testing guide</a><a href="#studio">Printful studio</a></div>
+    <small>Westbound Circus &nbsp;·&nbsp; Test shop v1.1.2 &nbsp;·&nbsp; Progress stays in your browser</small>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
